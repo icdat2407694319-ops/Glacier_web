@@ -1,0 +1,219 @@
+<template>
+  <div class="page bg-page classification-page bg-classification">
+    <v-container class="page-inner">
+      <v-row>
+        <v-col cols="12">
+          <h1 class="text-h3 mb-6">冰川分类</h1>
+        </v-col>
+      </v-row>
+
+      <v-row>
+        <!-- 左侧导航菜单 -->
+        <v-col cols="12" md="3" class="mb-6">
+          <v-card class="card-elevated">
+            <v-list nav>
+              <v-list-item 
+                :class="{ 'v-list-item--active': activeSection === 'morphology' }"
+                @click="activeSection = 'morphology'"
+              >
+                <v-list-item-title>按形态和规模分类</v-list-item-title>
+              </v-list-item>
+              <v-list-item 
+                :class="{ 'v-list-item--active': activeSection === 'temperature' }"
+                @click="activeSection = 'temperature'"
+              >
+                <v-list-item-title>按物理性质/温度分类</v-list-item-title>
+              </v-list-item>
+              <v-list-item 
+                :class="{ 'v-list-item--active': activeSection === 'other' }"
+                @click="activeSection = 'other'"
+              >
+                <v-list-item-title>其他分类方式</v-list-item-title>
+              </v-list-item>
+            </v-list>
+          </v-card>
+        </v-col>
+
+        <!-- 右侧内容区域 -->
+        <v-col cols="12" md="9">
+          <!-- 按形态分类 -->
+          <div v-show="activeSection === 'morphology'">
+            <v-row>
+              <v-col cols="12">
+                <h2 class="text-h4 mb-4">一、按形态和规模分类</h2>
+              </v-col>
+            </v-row>
+
+            <v-row v-for="item in morphologyData" :key="item.id" class="mb-6">
+              <v-col cols="12">
+                <v-card class="card-elevated card-elevated-hover">
+                  <v-card-title class="text-h5">{{ item.name }}</v-card-title>
+                  <v-card-text>
+                    <p class="text-body-1 mb-4">{{ item.description }}</p>
+                    
+                    <!-- 子类型 -->
+                    <div v-if="item.subtypes" class="mb-4">
+                      <v-expansion-panels>
+                        <v-expansion-panel v-for="subtype in item.subtypes" :key="subtype.name">
+                          <v-expansion-panel-title>{{ subtype.name }}</v-expansion-panel-title>
+                          <v-expansion-panel-text>
+                            <p class="mb-2">{{ subtype.description }}</p>
+                            <v-row>
+                              <v-col cols="12" md="6" v-for="(img, idx) in subtype.images" :key="idx">
+                                <ImageCard :src="getImageUrl('classification', img)" :label="getImageName(img)" height="300" />
+                              </v-col>
+                            </v-row>
+                          </v-expansion-panel-text>
+                        </v-expansion-panel>
+                      </v-expansion-panels>
+                    </div>
+
+                    <!-- 图片展示 -->
+                    <v-row v-if="item.images && item.images.length > 0">
+                      <v-col cols="12" md="6" v-for="(img, idx) in item.images" :key="idx">
+                        <ImageCard :src="getImageUrl('classification', img)" :label="getImageName(img)" height="300" />
+                      </v-col>
+                    </v-row>
+                  </v-card-text>
+                </v-card>
+              </v-col>
+            </v-row>
+          </div>
+
+          <!-- 按温度分类 -->
+          <div v-show="activeSection === 'temperature'">
+            <v-row class="mt-2">
+              <v-col cols="12">
+                <h2 class="text-h4 mb-4">二、按物理性质/温度分类</h2>
+              </v-col>
+            </v-row>
+
+            <v-row v-for="item in temperatureData" :key="item.id" class="mb-6">
+              <v-col cols="12">
+                <v-card class="card-elevated card-elevated-hover">
+                  <v-card-title class="text-h5">{{ item.name }}</v-card-title>
+                  <v-card-text>
+                    <p class="text-body-1 mb-4">{{ item.description }}</p>
+                    <v-row>
+                      <v-col cols="12" md="6" v-for="(img, idx) in item.images" :key="idx">
+                        <ImageCard :src="getImageUrl('classification', img)" :label="getImageName(img)" height="300" />
+                      </v-col>
+                    </v-row>
+                  </v-card-text>
+                </v-card>
+              </v-col>
+            </v-row>
+          </div>
+
+          <!-- 其他分类方式 -->
+          <div v-show="activeSection === 'other'">
+            <v-row class="mt-2">
+              <v-col cols="12">
+                <v-card class="card-elevated card-elevated-hover">
+                  <v-card-title class="text-h4">三、其他分类方式</v-card-title>
+                  <v-card-text>
+                    <v-list>
+                      <v-list-item>
+                        <v-list-item-title>按气候条件</v-list-item-title>
+                        <v-list-item-subtitle>极地冰川、亚极地冰川、温极地冰川、温带冰川</v-list-item-subtitle>
+                      </v-list-item>
+                      <v-list-item>
+                        <v-list-item-title>按补给源</v-list-item-title>
+                        <v-list-item-subtitle>降水补给型、雪崩补给型、混合补给型</v-list-item-subtitle>
+                      </v-list-item>
+                      <v-list-item>
+                        <v-list-item-title>按末端位置</v-list-item-title>
+                        <v-list-item-subtitle>陆地冰川、湖泊冰川、海洋冰川（如阿拉斯加的潮汐冰川）</v-list-item-subtitle>
+                      </v-list-item>
+                    </v-list>
+                  </v-card-text>
+                </v-card>
+              </v-col>
+            </v-row>
+          </div>
+        </v-col>
+      </v-row>
+    </v-container>
+  </div>
+</template>
+
+<script>
+import axios from 'axios'
+import ImageCard from '../components/ImageCard.vue'
+
+export default {
+  name: 'Classification',
+  components: { ImageCard },
+  data() {
+    return {
+      morphologyData: [],
+      temperatureData: [],
+      activeSection: 'morphology' // 默认显示形态分类
+    }
+  },
+  mounted() {
+    this.fetchData()
+  },
+  methods: {
+    async fetchData() {
+      try {
+        const response = await axios.get('/classification')
+        this.morphologyData = response.data.morphology
+        this.temperatureData = response.data.temperature
+      } catch (error) {
+        console.error('获取分类数据失败:', error)
+      }
+    },
+    getImageUrl(category, filename) {
+      return `/api/images/${category}/${encodeURIComponent(filename)}`
+    },
+    getImageName(filename) {
+      // 从文件名中提取地点名称
+      let name = filename.replace(/\.(png|jpg|jpeg)$/i, '')
+      
+      // 如果有中文括号，提取括号内的内容
+      const chineseBracketMatch = name.match(/（([^）]+)）/);
+      if (chineseBracketMatch) {
+        return chineseBracketMatch[1].trim();
+      }
+      
+      // 如果有英文括号，提取括号内的内容
+      const bracketMatch = name.match(/\(([^)]+)\)/);
+      if (bracketMatch) {
+        return bracketMatch[1].trim();
+      }
+      
+      // 如果有"-"，提取"-"后面的内容
+      if (name.includes('-')) {
+        const parts = name.split('-');
+        return parts[parts.length - 1].trim();
+      }
+      
+      // 如果格式是"类型+数字+地点"，提取数字后面的部分
+      const numberMatch = name.match(/\d+([^0-9]+)$/);
+      if (numberMatch) {
+        return numberMatch[1].trim();
+      }
+      
+      // 默认返回去掉扩展名的文件名
+      return name.trim();
+    }
+  }
+}
+</script>
+
+<style scoped>
+.classification-page {
+  min-height: 100vh;
+  padding: 20px 0;
+}
+
+/* 激活状态的菜单项样式 */
+.v-list-item--active {
+  background-color: #e3f2fd;
+  color: #1976d2;
+  border-left: 4px solid #1976d2;
+}
+
+/* 字体美化 */
+</style>
